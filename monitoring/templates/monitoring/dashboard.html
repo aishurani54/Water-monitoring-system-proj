@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Water Monitoring Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar navbar-dark bg-primary">
+
+    <div class="container">
+
+        <span class="navbar-brand fw-bold">
+            Water Monitoring System
+        </span>
+
+        <a
+            href="{% url 'logout' %}"
+            class="btn btn-light">
+
+            Logout
+
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= MAIN CONTAINER ================= -->
+
+<div class="container mt-4">
+
+    <!-- Welcome -->
+
+    <h2>
+        Welcome, {{ user.username }} 👋
+    </h2>
+
+    <p class="text-muted">
+        Monitor and analyze your water quality.
+    </p>
+
+
+    <!-- ================= STATISTICS ================= -->
+
+    <div class="row mt-4">
+
+        <!-- Total Tests -->
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h5>Total Tests</h5>
+
+                <h2>
+                    {{ total_tests }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- Safe Tests -->
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h5>Safe Tests</h5>
+
+                <h2 class="text-success">
+                    {{ safe_tests }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- Unsafe Tests -->
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h5>Unsafe Tests</h5>
+
+                <h2 class="text-danger">
+                    {{ unsafe_tests }}
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= ACTION BUTTONS ================= -->
+
+    <div class="row mt-3">
+
+        <!-- Water Quality Analysis -->
+
+        <div class="col-md-6 mb-3">
+
+            <div class="card shadow p-4 h-100">
+
+                <h4>
+                    Water Quality Analysis
+                </h4>
+
+                <p>
+                    Enter water parameters and analyze
+                    the quality of the water.
+                </p>
+
+                <a
+                    href="{% url 'water_quality' %}"
+                    class="btn btn-primary">
+
+                    Analyze Water
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- AI Object Detection -->
+
+        <div class="col-md-6 mb-3">
+
+    <div class="card shadow p-4 h-100">
+
+        <h4>
+            AI Object Detection
+        </h4>
+
+        <p>
+            Upload a water image and use
+            deep learning to detect visible objects.
+        </p>
+
+        <a
+            href="{% url 'water_image' %}"
+            class="btn btn-success">
+
+            Start AI Detection
+
+        </a>
+
+    </div>
+
+</div>
+
+
+    <!-- ================= HISTORY ================= -->
+
+    <div class="card shadow mt-4 mb-5">
+
+        <div class="card-body">
+
+            <h4 class="mb-3">
+                Recent Water Quality Tests
+            </h4>
+
+
+            {% if recent_records %}
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-primary">
+
+                        <tr>
+
+                            <th>Date</th>
+
+                            <th>pH</th>
+
+                            <th>Turbidity</th>
+
+                            <th>TDS</th>
+
+                            <th>Temperature</th>
+
+                            <th>Dissolved Oxygen</th>
+
+                            <th>Result</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for record in recent_records %}
+
+                        <tr>
+
+                            <td>
+                                {{ record.date|date:"d-m-Y H:i" }}
+                            </td>
+
+
+                            <td>
+                                {{ record.ph }}
+                            </td>
+
+
+                            <td>
+                                {{ record.turbidity }}
+                            </td>
+
+
+                            <td>
+                                {{ record.tds }}
+                            </td>
+
+
+                            <td>
+                                {{ record.temperature }}
+                            </td>
+
+
+                            <td>
+                                {{ record.dissolved_oxygen }}
+                            </td>
+
+
+                            <td>
+
+                                {% if record.result == "SAFE" %}
+
+                                    <span class="badge bg-success">
+                                        SAFE
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+                                        UNSAFE
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p class="text-muted">
+                    No water quality tests available yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= WATER QUALITY GRAPHS ================= -->
+
+    <h3 class="mb-3">
+        Water Quality History
+    </h3>
+
+
+    <div class="row mt-3 mb-5">
+
+
+        <!-- pH Graph -->
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow p-3 h-100">
+
+                <h5 class="text-center">
+                    pH History
+                </h5>
+
+                <div style="height: 300px;">
+
+                    <canvas id="phChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TDS Graph -->
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow p-3 h-100">
+
+                <h5 class="text-center">
+                    TDS History
+                </h5>
+
+                <div style="height: 300px;">
+
+                    <canvas id="tdsChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Turbidity Graph -->
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card shadow p-3 h-100">
+
+                <h5 class="text-center">
+                    Turbidity History
+                </h5>
+
+                <div style="height: 300px;">
+
+                    <canvas id="turbidityChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- ================= CHART DATA ================= -->
+
+{{ dates|json_script:"dates-data" }}
+
+{{ ph_values|json_script:"ph-data" }}
+
+{{ tds_values|json_script:"tds-data" }}
+
+{{ turbidity_values|json_script:"turbidity-data" }}
+
+
+<!-- ================= CHART JAVASCRIPT ================= -->
+
+<script>
+
+    // Get data from Django safely
+
+    const dates = JSON.parse(
+        document.getElementById("dates-data").textContent
+    );
+
+    const phValues = JSON.parse(
+        document.getElementById("ph-data").textContent
+    );
+
+    const tdsValues = JSON.parse(
+        document.getElementById("tds-data").textContent
+    );
+
+    const turbidityValues = JSON.parse(
+        document.getElementById("turbidity-data").textContent
+    );
+
+
+    // ================= pH CHART =================
+
+    new Chart(
+        document.getElementById("phChart"),
+        {
+
+            type: "line",
+
+            data: {
+
+                labels: dates,
+
+                datasets: [
+
+                    {
+
+                        label: "pH",
+
+                        data: phValues,
+
+                        borderWidth: 2,
+
+                        tension: 0.3,
+
+                        fill: false
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: false,
+
+                        title: {
+
+                            display: true,
+
+                            text: "pH"
+
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+
+                            display: true,
+
+                            text: "Date"
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+
+    // ================= TDS CHART =================
+
+    new Chart(
+        document.getElementById("tdsChart"),
+        {
+
+            type: "line",
+
+            data: {
+
+                labels: dates,
+
+                datasets: [
+
+                    {
+
+                        label: "TDS (mg/L)",
+
+                        data: tdsValues,
+
+                        borderWidth: 2,
+
+                        tension: 0.3,
+
+                        fill: false
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        title: {
+
+                            display: true,
+
+                            text: "TDS (mg/L)"
+
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+
+                            display: true,
+
+                            text: "Date"
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+
+    // ================= TURBIDITY CHART =================
+
+    new Chart(
+        document.getElementById("turbidityChart"),
+        {
+
+            type: "line",
+
+            data: {
+
+                labels: dates,
+
+                datasets: [
+
+                    {
+
+                        label: "Turbidity (NTU)",
+
+                        data: turbidityValues,
+
+                        borderWidth: 2,
+
+                        tension: 0.3,
+
+                        fill: false
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        title: {
+
+                            display: true,
+
+                            text: "Turbidity (NTU)"
+
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+
+                            display: true,
+
+                            text: "Date"
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+</script>
+
+
+<!-- Bootstrap JavaScript -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+</body>
+
+</html>

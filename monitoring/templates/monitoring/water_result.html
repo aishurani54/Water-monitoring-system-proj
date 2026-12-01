@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Water Quality Result</title>
+</head>
+<body>
+    <h1>Water Quality Result</h1>
+
+    <p>pH: {{ water.ph }}</p>
+    <p>Turbidity: {{ water.turbidity }}</p>
+    <p>TDS: {{ water.tds }}</p>
+    <p>Dissolved Oxygen: {{ water.dissolved_oxygen }}</p>
+
+    <h2>
+        {% if water.result == "SAFE" %}
+            ✅ Water is SAFE
+        {% else %}
+            ❌ Water is UNSAFE
+        {% endif %}
+    </h2>
+
+    <a href="{% url 'water_quality' %}">Check another sample</a>
+    <a href="{% url 'dashboard' %}">Back to dashboard</a>
+</body>
+</html>
